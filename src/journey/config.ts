@@ -41,7 +41,7 @@ export const WEDDING = {
 
   closingLine: 'We can’t wait to celebrate with you.',
 
-  music: '/Ordinary (Alex Warren) Violin Cover by Violin Valenti.mp3',
+  music: '/music/dreams-come-true.mp3',
 } as const;
 
 export type ProgrammeIcon = (typeof WEDDING.programme)[number]['icon'];
