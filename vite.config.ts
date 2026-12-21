@@ -19,7 +19,7 @@ export default defineConfig(({mode}) => {
       rollupOptions: {
         input: {
           main: path.resolve(__dirname, 'index.html'),
-          journey: path.resolve(__dirname, 'journey.html'),
+          classic: path.resolve(__dirname, 'classic.html'),
         },
       },
     },
