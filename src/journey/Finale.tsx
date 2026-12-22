@@ -22,11 +22,8 @@ export function Finale() {
       <img className="finale-bg" src="/journey/scene-hotel.webp" alt="" loading="lazy" />
       <div className="finale-sun" />
       <div className="finale-inner">
-        <div className="finale-couple">
-          <img src="/journey/garden-portrait.webp" alt={`${WEDDING.groom} and ${WEDDING.bride}`} loading="lazy" />
-        </div>
         <p className="finale-line script">{WEDDING.closingLine}</p>
-        <Monogram a={WEDDING.monogram[0]} b={WEDDING.monogram[1]} size={110} />
+        <Monogram a={WEDDING.monogram[0]} b={WEDDING.monogram[1]} size={130} />
       </div>
       <Petals count={10} />
     </section>

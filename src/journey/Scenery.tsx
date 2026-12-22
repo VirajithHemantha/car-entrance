@@ -91,7 +91,6 @@ export function Scenery({ m, eagerPlates = 2 }: { m: WorldModel; eagerPlates?: n
         <div className="leaf-shadows b" style={box('bloom', 0.55, 0, 1, 0.4)} />
 
         {/* ---------- Save the Date: clouds, mist, light ---------- */}
-        <div className="sunrays" style={box('tea', 0, 0.3, 0.7, 0.4)} />
         <div className="clouds" style={box('tea', 0.0, 0.2, 1, 0.25)}>
           <i />
           <i />

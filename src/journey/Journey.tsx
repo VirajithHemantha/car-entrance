@@ -6,7 +6,7 @@ import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 import { WEDDING, readGuestName } from './config';
 import { buildWorld, type WorldModel } from './world';
 import { Scenery, programmeSpot } from './Scenery';
-import { GoldIcon, Monogram } from './Icons';
+import { GoldIcon } from './Icons';
 import { Petals } from './Petals';
 import { Rsvp } from './Rsvp';
 import { Finale } from './Finale';
@@ -17,6 +17,7 @@ gsap.registerPlugin(ScrollTrigger, MotionPathPlugin, ScrollToPlugin);
 /** The car's resting height on screen (fraction of viewport height). */
 const CAR_Y = 0.68;
 const CAR_W = 0.28;
+const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 /** Scroll pixels per pixel of road. */
 const SCROLL_PER_PX = 1.5;
 
@@ -77,6 +78,42 @@ export default function Journey() {
       const miniLen = miniPath.getTotalLength();
       let stillTimer = 0;
 
+      // Petals thrown to both sides of the road as the car drives
+      const trail = q('.car-trail')[0] as HTMLElement;
+      const PETAL_SRC = [0, 1, 3, 4, 5, 6, 7].map((n) => `/journey/petal-${n}.png`);
+      let lastX = 0, lastY = 0, lastSpawn = 0, side = 1;
+      const spray = (x: number, y: number, r: number) => {
+        if (rm || !trail || trail.childElementCount > 70) return;
+        const a = (r * Math.PI) / 180;
+        const bx = -Math.sin(a), by = Math.cos(a); // towards the back of the car
+        const px = Math.cos(a), py = Math.sin(a);  // to the car's right
+        const carLen = W * CAR_W * (1448 / 641);
+        for (let k = 0; k < 2; k++) {
+          side = -side;
+          const img = document.createElement('img');
+          img.src = PETAL_SRC[(Math.random() * PETAL_SRC.length) | 0];
+          img.alt = '';
+          const size = 10 + Math.random() * 12;
+          img.style.width = `${size}px`;
+          trail.appendChild(img);
+          const back = carLen * (0.2 + Math.random() * 0.2);
+          const sx = x + bx * back + px * side * W * CAR_W * 0.35;
+          const sy = y + by * back + py * side * W * CAR_W * 0.35;
+          const fling = W * (0.12 + Math.random() * 0.16);
+          const drift = carLen * (0.1 + Math.random() * 0.5);
+          const ex = sx + px * side * fling + bx * drift;
+          const ey = sy + py * side * fling + by * drift;
+          const dur = 1.4 + Math.random() * 1.1;
+          gsap.set(img, { x: sx - size / 2, y: sy - size / 2, scale: 0.4, rotation: Math.random() * 360, autoAlpha: 0 });
+          gsap.timeline({ onComplete: () => img.remove() })
+            .to(img, { autoAlpha: 1, scale: 1.25, duration: 0.18, ease: 'power1.out' }, 0)
+            .to(img, { x: ex - size / 2, duration: dur, ease: 'power2.out' }, 0)
+            .to(img, { y: ey - size / 2, duration: dur, ease: 'power2.out' }, 0)
+            .to(img, { scale: 0.8, rotation: `+=${(Math.random() - 0.5) * 720}`, duration: dur, ease: 'power1.out' }, 0)
+            .to(img, { autoAlpha: 0, duration: 0.7, ease: 'power1.in' }, dur * 0.75);
+        }
+      };
+
       const pGarden = [m.pAt(0, 0.1), m.pAt(1, 0.3)];
       const pDate = [m.pAt(2, 0.98), m.pAt(2, 0.2)];
       const pCount = [m.pAt(3, 0.85), m.pAt(4, 0.3)];
@@ -100,6 +137,12 @@ export default function Journey() {
           const y = gsap.getProperty(probe, 'y') as number;
           const r = gsap.getProperty(probe, 'rotation') as number;
           gsap.set(car, { x, y });
+          const now = performance.now();
+          if (Math.hypot(x - lastX, y - lastY) > 6 && now - lastSpawn > 55) {
+            spray(x, y, r);
+            lastSpawn = now;
+          }
+          lastX = x; lastY = y;
           gsap.set(carBody, { rotation: r });
           gsap.set(world, { y: vh * (CAR_Y + 0.07 * smooth(0.93, 1, p)) - y });
           const pt = miniPath.getPointAtLength(miniLen * (1 - p));
@@ -126,7 +169,15 @@ export default function Journey() {
       // Chapter One — The Garden of Love
       chapter('.ch-garden', pGarden[0], pGarden[1]);
       tl.fromTo(q('.butterflies'), { autoAlpha: 0 }, { autoAlpha: 1, duration: F }, pGarden[0]);
-      tl.to(q('.butterflies'), { autoAlpha: 0, duration: F }, pGarden[1]);
+      tl.to(q('.butterflies'), { autoAlpha: 0, duration: F }, 0.975);
+      // Rainbows only at two spots: over the tea hills (left) and the waterfall (right)
+      const rainbowAt = (sel: string, a: number, b: number) => {
+        tl.fromTo(q(sel), { autoAlpha: 0, scale: 0.92 }, { autoAlpha: 0.6, scale: 1, duration: F * 2 }, a);
+        tl.to(q(sel), { autoAlpha: 0, duration: F * 2 }, b);
+      };
+      tl.set(q('.rainbows'), { autoAlpha: 1 }, 0);
+      rainbowAt('.rb.l', m.pAt(2, 0.95), m.pAt(2, 0.15));
+      rainbowAt('.rb.r', m.pAt(4, 0.95), m.pAt(4, 0.15));
 
       // Chapter Two — Save the Date
       chapter('.ch-date', pDate[0], pDate[1]);
@@ -214,7 +265,6 @@ export default function Journey() {
     tl.to(q('.opening'), { autoAlpha: 0, duration: rm ? 0.2 : 1.2, ease: 'power2.inOut' })
       .to(q('.gate-leaf.l'), { rotationY: -108, duration: rm ? 0.2 : 2.6, ease: 'power2.inOut' }, rm ? 0 : 0.3)
       .to(q('.gate-leaf.r'), { rotationY: 108, duration: rm ? 0.2 : 2.6, ease: 'power2.inOut' }, '<')
-      .fromTo(q('.names [data-r]'), { autoAlpha: 0, y: 20, letterSpacing: '0.4em' }, { autoAlpha: 1, y: 0, letterSpacing: '0.02em', duration: rm ? 0.2 : 1.8, stagger: 0.35, ease: 'power3.out' }, rm ? 0 : 1.1)
       .add(() => {
         document.documentElement.classList.remove('locked');
         el.classList.add('started');
@@ -238,6 +288,7 @@ export default function Journey() {
   const count = useCountdown(WEDDING.date);
   const { day, month, year } = WEDDING.dateParts;
   const digits = (day + month + year).split('');
+  const ceremonyTime = new Date(WEDDING.date).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Colombo' }).replace(':', '.');
 
   return (
     <div className="jr" ref={root} style={{ ['--W' as string]: `${W}px`, ['--vh' as string]: `${vh}px` }}>
@@ -245,6 +296,7 @@ export default function Journey() {
         <div className="world" style={{ height: m.height }}>
           <Scenery m={m} />
           <div className="car-probe" />
+          <div className="car-trail" aria-hidden />
           <div className="car" style={{ width: W * CAR_W, height: W * CAR_W * (1448 / 641), marginLeft: (-W * CAR_W) / 2, marginTop: (-W * CAR_W * (1448 / 641)) / 2 }}>
             <div className="car-body">
               <img src="/journey/wedding-car-2.png" alt={`${WEDDING.groom} and ${WEDDING.bride} in their wedding car`} draggable={false} />
@@ -254,9 +306,19 @@ export default function Journey() {
         </div>
 
         {/* Screen-space atmosphere */}
+        <div className="rainbows" aria-hidden>
+          <i className="rb l" />
+          <i className="rb r" />
+        </div>
         <div className="butterflies" aria-hidden>
           <img className="bfly a" src="/journey/champagne-swallowtail.webp" alt="" />
           <img className="bfly b" src="/journey/blush-butterfly.webp" alt="" />
+          <img className="bfly c" src="/journey/blush-butterfly.webp" alt="" />
+          <img className="bfly d" src="/journey/champagne-swallowtail.webp" alt="" />
+          <img className="bfly e" src="/journey/champagne-swallowtail.webp" alt="" />
+          <img className="bfly f" src="/journey/blush-butterfly.webp" alt="" />
+          <img className="bfly g" src="/journey/blush-butterfly.webp" alt="" />
+          <img className="bfly h" src="/journey/champagne-swallowtail.webp" alt="" />
         </div>
         <div className="doves" aria-hidden>
           <img className="dove" src="/journey/ivory-dove.webp" alt="" />
@@ -269,13 +331,6 @@ export default function Journey() {
           ))}
         </div>
 
-        {/* Names, revealed when the gates open */}
-        <div className="names veil-top">
-          <p data-r className="kicker">{WEDDING.title}</p>
-          <h1 data-r className="script gold-text">
-            {WEDDING.groom} <span className="amp">&amp;</span> {WEDDING.bride}
-          </h1>
-        </div>
         <div className="scroll-cue" aria-hidden>
           <span>Scroll to begin the journey</span>
           <i />
@@ -285,7 +340,7 @@ export default function Journey() {
         <section className="chapter ch-garden veil-top" aria-label="Invitation">
           <p data-r className="kicker">{WEDDING.title}</p>
           <p data-r className="small-caps">{WEDDING.invitationLine}</p>
-          <h2 data-r className="script gold-text big">
+          <h2 data-r className="script couple-names big">
             {WEDDING.groom}
             <span className="amp-line">&amp;</span>
             {WEDDING.bride}
@@ -296,7 +351,7 @@ export default function Journey() {
         {/* Chapter Two */}
         <section className="chapter ch-date veil-top" aria-label="Save the date">
           <p data-r className="kicker">Save the Date</p>
-          <div data-r className="date-roll" aria-label={`${day}.${month}.${year}`}>
+          <div data-r className="plaque date-plaque"><div className="date-roll" aria-label={`${day}.${month}.${year}`}>
             {digits.map((d, k) => (
               <span key={k} className="digit-wrap">
                 <span className="digit-col" data-d={d}>
@@ -305,8 +360,9 @@ export default function Journey() {
                 {(k === 1 || k === 3) && <span className="dot">·</span>}
               </span>
             ))}
-          </div>
+          </div></div>
           <p data-r className="lede">{WEDDING.dateText}</p>
+          <div data-r className="ring-divider" aria-hidden><i /><GoldIcon name="rings" size={30} /><i /></div>
           <button data-r className="cal-btn" onClick={addToCalendar} aria-label="Add to calendar">
             <GoldIcon name="calendar" size={26} />
             <span>Add to Calendar</span>
@@ -316,6 +372,7 @@ export default function Journey() {
         {/* Chapter Three */}
         <section className="chapter ch-count veil-top" aria-label="Countdown">
           <p data-r className="kicker">Until Forever</p>
+          <div data-r className="flourish-line" aria-hidden><i /><span>❦</span><i /></div>
           <div data-r className="count">
             {([
               ['days', count.d],
@@ -327,6 +384,19 @@ export default function Journey() {
                 {k > 0 && <span className="count-sep" />}
                 <span className="count-num gold-text">{String(v).padStart(2, '0')}</span>
                 <span className="count-label">{label}</span>
+              </div>
+            ))}
+          </div>
+          <div className="details">
+            {([
+              ['calendar', 'The Date', `${day} ${MONTHS[Number(month) - 1]} ${year}`],
+              ['rings', 'The Ceremony', ceremonyTime],
+              ['pin', 'The Venue', WEDDING.venue.name],
+            ] as const).map(([icon, label, value]) => (
+              <div data-r key={label} className="plaque detail">
+                <span className="detail-icon"><GoldIcon name={icon} size={24} /></span>
+                <span className="detail-label">{label}</span>
+                <span className="detail-value">{value}</span>
               </div>
             ))}
           </div>
@@ -379,15 +449,16 @@ export default function Journey() {
       <nav className="nav" aria-label="Journey">
         {(
           [
-            ['home', 'Home'],
-            ['date', 'Date'],
-            ['prog', 'Programme'],
-            ['venue', 'Venue'],
-            ['rsvp', 'RSVP'],
+            ['home', 'Home', 'home'],
+            ['date', 'Date', 'calendar'],
+            ['prog', 'Programme', 'list'],
+            ['venue', 'Venue', 'pin'],
+            ['rsvp', 'RSVP', 'mail'],
           ] as const
-        ).map(([k, label]) => (
+        ).map(([k, label, icon]) => (
           <button key={k} onClick={() => go(k)}>
-            {label}
+            <GoldIcon name={icon} size={22} />
+            <span>{label}</span>
           </button>
         ))}
       </nav>
@@ -408,8 +479,12 @@ export default function Journey() {
       {/* The Beginning */}
       <div className="opening">
         <div className="opening-top">
-          <Monogram a={WEDDING.monogram[0]} b={WEDDING.monogram[1]} size={Math.min(150, W * 0.36)} />
-          <p className="kicker light">{WEDDING.title}</p>
+          <p className="open-tag">Wedding Invitation</p>
+          <h1 className="open-names script">
+            <span>{WEDDING.groom}</span>
+            <span className="open-amp">&amp;</span>
+            <span>{WEDDING.bride}</span>
+          </h1>
         </div>
         <button type="button" className="begin" onClick={begin}>
           Begin Our Journey
