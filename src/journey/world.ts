@@ -21,6 +21,8 @@ export const SCALE = 1.12;
 export const OVERLAP = SCALE * 72 / 941;
 /** Golden sky above the hotel, × width. */
 export const SKY = 1.1;
+/** The car stops here on the last plate (fraction of its height, from the top): the middle. */
+export const END_YF = 0.5;
 
 export interface Pt {
   x: number;
@@ -77,7 +79,7 @@ export function buildWorld(W: number, vh: number): WorldModel {
   const height = t + ov;
   const at = (i: number, yf: number, xf: number) => ({ x: lefts[i] + xf * pw, y: tops[i] + yf * heights[i] });
   const pts = PLATES.flatMap((p, i) => p.road
-    .filter(([y]) => (i === PLATES.length - 1 || y * heights[i] > ov) && (i === 0 || (1 - y) * heights[i] > ov))
+    .filter(([y]) => (i === PLATES.length - 1 ? y >= END_YF : y * heights[i] > ov) && (i === 0 || (1 - y) * heights[i] > ov))
     .map(([yf, xf]) => at(i, yf, xf)));
   const d = catmullRom(pts);
 

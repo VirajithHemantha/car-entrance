@@ -441,6 +441,12 @@ export default function Journey() {
       <div className="after">
         <Rsvp guest={guest === WEDDING.guestFallback ? '' : guest} />
         <Finale />
+        <footer className="site-footer">
+          <p>
+            Want a beautiful wedding website like this? Create yours with{' '}
+            <a target="_blank" rel="noreferrer" href="https://wa.me/94707819074">invitemint</a>
+          </p>
+        </footer>
       </div>
 
       {started && <Petals count={reducedMotion() ? 0 : 14} />}

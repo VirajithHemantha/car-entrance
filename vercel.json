@@ -1,6 +1,7 @@
 {
   "rewrites": [
     { "source": "/classic", "destination": "/classic.html" },
+    { "source": "/sky", "destination": "/sky.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

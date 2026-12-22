@@ -648,3 +648,9 @@ img { user-select: none; -webkit-user-drag: none; }
 .open-names { filter: drop-shadow(0 1px 1px rgba(30, 20, 5, 0.9)) drop-shadow(0 2px 6px rgba(30, 20, 5, 0.7)) drop-shadow(0 0 2px rgba(60, 40, 10, 0.8)); }
 .open-amp { font-size: 0.7em; }
 .finale .monogram { filter: drop-shadow(0 6px 14px rgba(80, 20, 30, 0.35)); margin-top: 6px; }
+
+/* Credit footer */
+.site-footer { background: var(--wine, #7a1730); text-align: center; padding: 18px 20px 96px; border-top: 1px solid rgba(212, 175, 55, 0.45); }
+.site-footer p { margin: 0; color: #d4af37; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 12px; letter-spacing: 0.05em; line-height: 1.6; }
+.site-footer a { color: #fff; text-decoration: underline; text-underline-offset: 2px; transition: color 0.2s; }
+.site-footer a:hover { color: #d4af37; }
