@@ -237,3 +237,6 @@ body { margin: 0; background: var(--plum); color: var(--ivory); font-family: var
 }
 /* The scene is transformed, so place the scroll cue from its top instead of the viewport's bottom */
 .scroll-cue { position: absolute; bottom: auto; top: calc(100svh - 5vh - 160px - env(safe-area-inset-bottom)); }
+/* Opening: the cloud body fills the whole screen, top to bottom, on phones too */
+.cloud-half { top: -62%; height: 235%; object-position: 50% 52%; }
+@media (min-aspect-ratio: 1/1) { .cloud-half { top: -40%; height: 180%; } }
