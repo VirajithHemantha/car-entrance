@@ -241,14 +241,14 @@ export default function Sky() {
       // Foreground cloud wisps drift past while we are in the sky, thin out as we descend
       tl.fromTo(q('.wisp.a'), { xPercent: -30 }, { xPercent: 30, duration: 1 }, 0);
       tl.fromTo(q('.wisp.b'), { xPercent: 25 }, { xPercent: -35, duration: 1 }, 0);
-      tl.to(q('.wisp'), { autoAlpha: 0, duration: 0.08 }, 0.76);
+      tl.to(q('.wisp'), { autoAlpha: 0, duration: 0.17 }, 0.53);
       // Gentle cloud veils between scenes
       [AT.guest[1], AT.groom[1], AT.date[1], AT.prog[1]].forEach((b) => {
-        tl.fromTo(q('.veil-pass'), { autoAlpha: 0, xPercent: -40 }, { autoAlpha: 0.55, xPercent: 0, duration: E }, b - E);
+        tl.fromTo(q('.veil-pass'), { autoAlpha: 0, xPercent: -40 }, { autoAlpha: 0.32, xPercent: 0, duration: E }, b - E);
         tl.to(q('.veil-pass'), { autoAlpha: 0, xPercent: 40, duration: E }, b);
       });
       // Fallback stills (used when the video can't play) cross-fade from sky to venue
-      tl.fromTo(q('.still.venue'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1 }, 0.76);
+      tl.fromTo(q('.still.venue'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.24 }, 0.55);
     }, el);
     return () => ctx.revert();
   }, [rm]);
